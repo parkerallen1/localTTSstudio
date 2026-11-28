@@ -841,7 +841,7 @@ def save_settings(d: dict):
         json.dump(d, f, indent=4)
     os.replace(tmp, SETTINGS_FILE)
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)  # no public API map (security audit 2026-11-28)
 
 # ─── Remote server mode ───────────────────────────────────────────────────────
 # Set QWEN_TTS_SERVER_TOKEN to run this app as a shared generation server:
