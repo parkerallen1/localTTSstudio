@@ -146,12 +146,23 @@ MIN_WORDS = 150
 # the body), buttons, tables, custom HTML, shortcodes, tables of contents and
 # related-post lists. Self-closing blocks (<!-- wp:x /-->) carry no text.
 _SKIP_BLOCKS = (
-    r"html|shortcode|pullquote|cover|embed|gallery|image|video|audio|file|"
+    r"html|shortcode|pullquote|embed|gallery|image|video|audio|file|"
     r"buttons|button|table|spacer|separator|media-text|"
     r"canvas/[a-z0-9-]+|core-embed/[a-z0-9-]+"
 )
 _BLOCK_RE = re.compile(
     r"<!--\s*wp:(" + _SKIP_BLOCKS + r")(?:\s[^>]*?)?-->.*?<!--\s*/wp:\1\s*-->", re.S)
+# A cover block is a picture banner. In Quick Quiet Times its heading is the
+# section's h2 ("post-cover-heading"): that's read. Its other text is a pull
+# quote repeating the body (Devotionals, Articles): that's not. So a cover
+# keeps only its headings; the image and everything else in it go.
+_COVER_RE = re.compile(r"<!--\s*wp:cover\b.*?<!--\s*/wp:cover\s*-->", re.S)
+_HEADING_RE = re.compile(r"<(h[1-6])\b[^>]*>.*?</\1>", re.S | re.I)
+
+
+def _cover_headings(content):
+    return _COVER_RE.sub(
+        lambda m: "\n".join(h.group(0) for h in _HEADING_RE.finditer(m.group(0))), content)
 # Anything a leftover [shortcode] would add is noise to a listener.
 _SHORTCODE_RE = re.compile(r"\[/?[a-z_][a-z0-9_-]*(?:\s[^\]]*)?\]", re.I)
 
@@ -318,6 +329,7 @@ def post_markdown(title, content, stop_at_headings=(), skip_sections=(), scriptu
     (scripture_reference_first). Narration uses it; the text hashes don't, so
     they keep matching the narrations made before it existed."""
     html = scripture_reference_first(content) if scripture_first else (content or "")
+    html = _cover_headings(html)
     while True:
         stripped = _BLOCK_RE.sub("", html)
         if stripped == html:

@@ -122,6 +122,36 @@ check("leftover shortcodes dropped",
 check("no stop heading reads to the end",
       post_markdown("T", "<h2>Next week</h2><p>More.</p>", ["Next step"]), "# T\n\n## Next week\n\nMore.")
 
+# QQT section headings sit in cover blocks (cut from post 10022533); a
+# Devotional's cover holds a pull quote instead (post 10016098).
+COVER = """<!-- wp:paragraph -->
+<p>Before the cover.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:cover {"url":"https://deepspirituality.com/wp-content/uploads/2026/11/steps-in-the-woods.jpg","id":10022542,"dimRatio":60,"align":"full"} -->
+<div class="wp-block-cover alignfull"><div class="wp-block-cover__image-background wp-image-10022542 size-full" style="background-image:url(https://deepspirituality.com/x.jpg)"></div><span aria-hidden="true" class="wp-block-cover__background has-background-dim-60 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:image {"id":10015190,"align":"center"} -->
+<figure class="wp-block-image aligncenter size-full"><img src="https://deepspirituality.com/wp-content/uploads/2025/09/one-circle-bulk-rounded.svg" alt="" class="wp-image-10015190"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"className":"post-cover-heading","fontSize":"large"} -->
+<h2 class="wp-block-heading has-text-align-center post-cover-heading has-large-font-size">Trust God completely, not just when it makes sense.</h2>
+<!-- /wp:heading --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"dimRatio":50} -->
+<div class="wp-block-cover"><div class="wp-block-cover__inner-container"><!-- wp:paragraph {"align":"center"} -->
+<p class="has-text-align-center">We cannot do what Jesus did, but we can be like Jesus.</p>
+<!-- /wp:paragraph --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:paragraph -->
+<p>After the cover.</p>
+<!-- /wp:paragraph -->
+"""
+check("cover: its heading is a chapter, its pull quote is not read",
+      post_markdown("T", COVER, ["Next step"]),
+      "# T\n\nBefore the cover.\n\n## Trust God completely, not just when it makes sense.\n\nAfter the cover.")
+
 print("\n--- scripture reference read first ---")
 first = post_markdown("Strong in Body", POST, ["Next step"], scripture_first=True).split("\n\n")
 check("reference starts the passage", "Matthew 26:41 AMPC The spirit indeed is willing, but the flesh is weak." in first, True)
