@@ -119,6 +119,21 @@ check("skip list empty: section read",
 check("empty post is just the title", post_markdown("T", "", []), "# T")
 check("leftover shortcodes dropped",
       post_markdown("T", "<p>[fusion_text]Hello there[/fusion_text]</p>", []), "# T\n\nHello there")
+AMP = ('<p>for [My] power is being perfected [and is completed and shows itself most effectively] '
+       'in [your] weakness [Humor Break] [29] [fusion_text]x[/fusion_text] [ds_card id="4"] '
+       '[gravityform id=2] [contact-form-7 id="5" title="Hi"] [toc]</p>')
+check("Amplified brackets and labels kept, shortcodes dropped",
+      post_markdown("T", AMP, []),
+      "# T\n\nfor [My] power is being perfected [and is completed and shows itself most effectively] "
+      "in [your] weakness [Humor Break] [29] x")
+HUMOR = ('<p>Before.</p><!-- wp:group {"metadata":{"categories":[],"patternName":"core/block/10015189","name":"Humor break! Ha ha ha."},"className":"par"} -->'
+         '<div class="wp-block-group par"><!-- wp:image --><figure><img src="laugh.svg" alt=""/></figure><!-- /wp:image -->'
+         '<!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Humor break!</h3><!-- /wp:heading -->'
+         '<!-- wp:html --><p style="text-align: center;">What kind of flower grows on your face? \nTulips!</p><!-- /wp:html -->'
+         '</div><!-- /wp:group --><!-- wp:html --><script>console.log("[EL]")</script><!-- /wp:html --><p>After.</p>')
+check("humor break joke read, other html blocks still cut",
+      post_markdown("T", HUMOR, []),
+      "# T\n\nBefore.\n\n### Humor break!\n\nWhat kind of flower grows on your face? Tulips!\n\nAfter.")
 check("no stop heading reads to the end",
       post_markdown("T", "<h2>Next week</h2><p>More.</p>", ["Next step"]), "# T\n\n## Next week\n\nMore.")
 

@@ -163,8 +163,31 @@ _HEADING_RE = re.compile(r"<(h[1-6])\b[^>]*>.*?</\1>", re.S | re.I)
 def _cover_headings(content):
     return _COVER_RE.sub(
         lambda m: "\n".join(h.group(0) for h in _HEADING_RE.finditer(m.group(0))), content)
-# Anything a leftover [shortcode] would add is noise to a listener.
-_SHORTCODE_RE = re.compile(r"\[/?[a-z_][a-z0-9_-]*(?:\s[^\]]*)?\]", re.I)
+# The "Humor break!" pattern (reusable block 10015189, in 64 narrated QQTs)
+# keeps its joke in a wp:html paragraph, so it was cut with every other html
+# block and only the heading got read. Inside that pattern the html block's
+# text is read; html blocks everywhere else (scripts, players, notes) aren't.
+_HUMOR_RE = re.compile(
+    r"<!--\s*wp:group\s[^>]*?(?:\"name\":\"Humor break|core/block/10015189)[^>]*-->.*?<!--\s*/wp:group\s*-->",
+    re.S | re.I)
+_HTML_BLOCK_RE = re.compile(r"<!--\s*wp:html\b(?:\s[^>]*?)?-->(.*?)<!--\s*/wp:html\s*-->", re.S)
+
+
+def _humor_breaks(content):
+    return _HUMOR_RE.sub(lambda m: _HTML_BLOCK_RE.sub(lambda h: h.group(1), m.group(0)), content)
+
+
+# Anything a leftover [shortcode] would add is noise to a listener. Only a
+# known builder/plugin name, a name_with_underscore, or a name with attr=
+# counts: the loose "[any words]" form also ate Amplified Bible insertions
+# ("[the one who believes]": 540 in 127 narrated posts, 2026-11-26 audit) and
+# labels like "[Humor Break]". This changes the text hash of those posts, so
+# their next save (or --renarrate --if-changed) narrates just the new lines.
+_SHORTCODE_RE = re.compile(
+    r"\[/?(?:(?:fusion|avada|awb|ds|sticky|gravityform|wpcode|icon|caption|audio|video|embed|"
+    r"playlist|gallery|rank_math|toc)\b[^\]]*"           # known builders/plugins
+    r"|[a-z][a-z0-9-]*_[a-z0-9_-]*(?:\s[^\]]*)?"              # name_with_underscore
+    r"|[a-z][a-z0-9_-]*\s+[a-z_-]+\s*=[^\]]*)\]", re.I)       # name attr=...
 
 # A Bible reference on its own: "Psalm 63:1-3 NIV", "Matthew 7:3–5 AMP",
 # "Genesis 32:24,28 NIV", "— Luke 11:34 Voice", "Isaiah 38:17 - The Voice",
@@ -330,6 +353,7 @@ def post_markdown(title, content, stop_at_headings=(), skip_sections=(), scriptu
     they keep matching the narrations made before it existed."""
     html = scripture_reference_first(content) if scripture_first else (content or "")
     html = _cover_headings(html)
+    html = _humor_breaks(html)
     while True:
         stripped = _BLOCK_RE.sub("", html)
         if stripped == html:
