@@ -91,8 +91,15 @@ def clean_text_general(text: str) -> str:
     text = regex.sub(r'^\.\s*$', '', text, flags=regex.MULTILINE)
     # removes blank lines and whitespace
     text = regex.sub(r'\n+', '\n', text).strip()
-    # sometimes brackets mess up tts
-    text = regex.sub(r'[\[\]]', ',', text)
+    # Brackets mess up tts, so they're read as commas — Amplified insertions
+    # like "God [set aside pride], so" become "God, set aside pride, so". A
+    # bare swap gave "God ,set aside pride,, so", and on a long verse the
+    # voice skipped half the passage.
+    text = regex.sub(r'\s*\[\s*', ', ', text)
+    text = regex.sub(r'\s*\]', ',', text)
+    text = regex.sub(r',(?:\s*,)+', ',', text)                # ",," -> ","
+    text = regex.sub(r',\s*([.;:!?])', r'\1', text)          # ",." -> "."
+    text = regex.sub(r'^[ \t]*,\s*', '', text, flags=regex.MULTILINE)
     return text
 
 

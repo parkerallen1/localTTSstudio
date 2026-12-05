@@ -46,8 +46,18 @@ def _spell(n):
 def words(text):
     """Normalized words: lowercase, no punctuation or apostrophes, numbers
     spelled out, a leading book number read as an ordinal ("2 Corinthians")."""
-    t = unicodedata.normalize("NFKC", html.unescape(text or "")).lower()
-    t = t.replace("’", "'").replace("&", " and ")
+    t = unicodedata.normalize("NFKC", html.unescape(text or ""))
+    # A hashtag is read as its words: "#ChemistryLabFire" -> "chemistry lab fire".
+    t = re.sub(r"#([A-Za-z]\w*)", lambda m: re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", m.group(1)), t)
+    t = t.lower().replace("’", "'").replace("&", " and ")
+    # Whisper writes "you're" for "you are" and back: compare the long forms.
+    t = re.sub(r"\b(can|won)'t\b", lambda m: {"can": "can not", "won": "will not"}[m.group(1)], t)
+    t = re.sub(r"\bcannot\b", "can not", t)
+    t = re.sub(r"n't\b", " not", t)
+    t = re.sub(r"'re\b", " are", t)
+    t = re.sub(r"'ve\b", " have", t)
+    t = re.sub(r"'ll\b", " will", t)
+    t = re.sub(r"\bi'm\b", "i am", t)
     t = re.sub(r"\b([123]) (?=" + _BOOKS + r"\b)", lambda m: _ORDINAL[m.group(1)] + " ", t)
     t = re.sub(r"\b(i{1,3}) (?=" + _BOOKS + r"\b)", lambda m: ("first", "second", "third")[len(m.group(1)) - 1] + " ", t)
     t = re.sub(r"(\d),(\d{3})", r"\1\2", t)

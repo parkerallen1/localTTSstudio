@@ -131,6 +131,15 @@ HUMOR = ('<p>Before.</p><!-- wp:group {"metadata":{"categories":[],"patternName"
          '<!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Humor break!</h3><!-- /wp:heading -->'
          '<!-- wp:html --><p style="text-align: center;">What kind of flower grows on your face? \nTulips!</p><!-- /wp:html -->'
          '</div><!-- /wp:group --><!-- wp:html --><script>console.log("[EL]")</script><!-- /wp:html --><p>After.</p>')
+import text_parser
+check("Amplified brackets read as clean commas",
+      text_parser.parse_paragraphs("Humble yourselves under God [set aside pride], so that He may exalt you "
+                                   "[to a place of honor] at the time, casting your cares [all of them].",
+                                   bible_mode=True)[0]["text"],
+      "Humble yourselves under God, set aside pride, so that He may exalt you, to a place of honor, "
+      "at the time, casting your cares, all of them.")
+check("bible verse numbers still dropped",
+      text_parser.parse_paragraphs("[28] And we know.", bible_mode=True)[0]["text"], "And we know.")
 check("humor break joke read, other html blocks still cut",
       post_markdown("T", HUMOR, []),
       "# T\n\nBefore.\n\n### Humor break!\n\nWhat kind of flower grows on your face? Tulips!\n\nAfter.")

@@ -1915,8 +1915,13 @@ document.addEventListener('DOMContentLoaded', () => {
         // removes blank lines and whitespace
         text = text.replace(/\n+/g, '\n').trim();
 
-        // sometimes brackets mess up tts
-        text = text.replace(/[\[\]]/g, ',');
+        // Brackets mess up tts, so they're read as commas (keep in step with
+        // clean_text_general in text_parser.py).
+        text = text.replace(/\s*\[\s*/g, ', ');
+        text = text.replace(/\s*\]/g, ',');
+        text = text.replace(/,(?:\s*,)+/g, ',');
+        text = text.replace(/,\s*([.;:!?])/g, '$1');
+        text = text.replace(/^[ \t]*,\s*/gm, '');
 
         return text;
     }

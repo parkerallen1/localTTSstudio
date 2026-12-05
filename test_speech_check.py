@@ -35,5 +35,12 @@ check("a real first word isn't eaten", sc.compare("A. Valuing God’s love", "a 
 check("no marker, 'A' as a word", sc.compare("A man went out", "A man went out")["error"], 0.0)
 check("no marker, mistakes still count", bad("The quick brown fox jumps", "the slow red dog sits"), True)
 
+# Contractions and hashtags (The Visionary's Prayer and The Chemistry of
+# Aging failed every take on these, 2026-12-03).
+check("'you are' heard as 'you're'", bad("Path — Change where you are going.", "path change where you're going"), False)
+check("hashtag heard as words", bad("Tag your discoveries, #ChemistryLabFire.", "tag your discoveries, Chemistry Lab Fire."), False)
+check("can't / cannot", sc.compare("I can't stop and won't", "I cannot stop and will not")["error"], 0.0)
+check("'#1' still reads as a number", sc.compare("The #1 thing to do", "the number one thing to do")["error"], 0.0)
+
 print(f"\n{len(PASS)} passed, {len(FAIL)} failed")
 sys.exit(1 if FAIL else 0)
