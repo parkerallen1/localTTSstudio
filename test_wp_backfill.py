@@ -138,6 +138,10 @@ check("Amplified brackets read as clean commas",
                                    bible_mode=True)[0]["text"],
       "Humble yourselves under God, set aside pride, so that He may exalt you, to a place of honor, "
       "at the time, casting your cares, all of them.")
+check("Expanded Bible: [L ...] and dots not read",
+      text_parser.parse_paragraphs("·Those who are right with me [L My righteous one] will live. Lord [Leader].",
+                                   bible_mode=True)[0]["text"],
+      "Those who are right with me, My righteous one, will live. Lord, Leader.")
 check("bible verse numbers still dropped",
       text_parser.parse_paragraphs("[28] And we know.", bible_mode=True)[0]["text"], "And we know.")
 check("humor break joke read, other html blocks still cut",

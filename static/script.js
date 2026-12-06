@@ -1917,6 +1917,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Brackets mess up tts, so they're read as commas (keep in step with
         // clean_text_general in text_parser.py).
+        text = text.replace(/·/g, '');
+        text = text.replace(/\[\s*L\s+(?=\S)/g, '[');
         text = text.replace(/\s*\[\s*/g, ', ');
         text = text.replace(/\s*\]/g, ',');
         text = text.replace(/,(?:\s*,)+/g, ',');

@@ -95,6 +95,10 @@ def clean_text_general(text: str) -> str:
     # like "God [set aside pride], so" become "God, set aside pride, so". A
     # bare swap gave "God ,set aside pride,, so", and on a long verse the
     # voice skipped half the passage.
+    # The Expanded Bible (EXB) marks words with "·" and a literal rendering with
+    # "[L ...]": neither is read ("[L My soul]" was read "El, my soul").
+    text = text.replace('·', '')
+    text = regex.sub(r'\[\s*L\s+(?=\S)', '[', text)
     text = regex.sub(r'\s*\[\s*', ', ', text)
     text = regex.sub(r'\s*\]', ',', text)
     text = regex.sub(r',(?:\s*,)+', ',', text)                # ",," -> ","
