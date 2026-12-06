@@ -153,7 +153,7 @@ OLDHUMOR = ('<!-- wp:group {"className":"par"} --><div class="wp-block-group par
             '<!-- wp:html --><p>Download the printable guide</p><!-- /wp:html --><!-- wp:html --><iframe src="x"></iframe><p>Player text here</p><!-- /wp:html -->')
 check("text-only html blocks read; promos and embeds not",
       post_markdown("T", OLDHUMOR, []),
-      "# T\n\n### Humor break!\n\nHow is my wallet like an onion? Every time I open it, I cry.\n\n- 🌱 Plant: Write it down.")
+      "# T\n\n### Humor break!\n\nHow is my wallet like an onion? Every time I open it, I cry.\n\n🌱 Plant: Write it down.")
 check("no stop heading reads to the end",
       post_markdown("T", "<h2>Next week</h2><p>More.</p>", ["Next step"]), "# T\n\n## Next week\n\nMore.")
 
