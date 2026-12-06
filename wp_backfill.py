@@ -364,6 +364,38 @@ class _Narration(HTMLParser):
             self._buf.append(data)
 
 
+# Posts from before the block editor (the Avada/Fusion builder, 2017-2020) keep
+# their text bare inside [fusion_text] shortcodes, without <p> tags: WordPress
+# adds those when it renders the page (wpautop). The parser reads only tagged
+# text, so 14 narrated posts lost 40-80% of what the site shows (2026-12-06).
+# For content without blocks: shortcodes become paragraph breaks, and text not
+# inside a text tag is wrapped in <p>, one per blank-line-separated chunk.
+_AUTOP_BLOCK_RE = re.compile(
+    r"(</?(?:p|h[1-6]|ul|ol|li|blockquote|div|figure|table|cite|pre|dl|dt|dd|section)\b[^>]*>)", re.I)
+_AUTOP_OPEN_RE = re.compile(r"<(p|h[1-6]|li|cite|dt|dd|figure|table|pre)\b[^>]*>", re.I)
+_AUTOP_CLOSE_RE = re.compile(r"</(p|h[1-6]|li|cite|dt|dd|figure|table|pre)\s*>", re.I)
+
+
+def _autop(content):
+    if "<!-- wp:" in content:
+        return content
+    text = _SHORTCODE_RE.sub("\n\n", content)
+    text = re.sub(r"\[/?fusion_[^\]]*\]", "\n\n", text)
+    text = _AUTOP_BLOCK_RE.sub(r"\n\n\1\n\n", text)
+    out, depth = [], 0
+    for chunk in re.split(r"\n\s*\n", text):
+        c = chunk.strip()
+        if not c:
+            continue
+        if depth == 0 and not _AUTOP_BLOCK_RE.fullmatch(c):
+            out.append("<p>" + c + "</p>")
+        else:
+            out.append(c)
+        depth += len(_AUTOP_OPEN_RE.findall(c)) - len(_AUTOP_CLOSE_RE.findall(c))
+        depth = max(depth, 0)
+    return "\n".join(out)
+
+
 def post_markdown(title, content, stop_at_headings=(), skip_sections=(), scripture_first=False):
     """A post's block HTML as the Markdown the importer takes: "# Title" first
     (the parser's title line), then one line per paragraph, heading (h2 = a
@@ -373,6 +405,7 @@ def post_markdown(title, content, stop_at_headings=(), skip_sections=(), scriptu
     (scripture_reference_first). Narration uses it; the text hashes don't, so
     they keep matching the narrations made before it existed."""
     html = scripture_reference_first(content) if scripture_first else (content or "")
+    html = _autop(html)
     html = _cover_headings(html)
     html = _humor_breaks(html)
     html = _text_html_blocks(html)

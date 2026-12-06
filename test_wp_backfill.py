@@ -154,6 +154,14 @@ OLDHUMOR = ('<!-- wp:group {"className":"par"} --><div class="wp-block-group par
 check("text-only html blocks read; promos and embeds not",
       post_markdown("T", OLDHUMOR, []),
       "# T\n\n### Humor break!\n\nHow is my wallet like an onion? Every time I open it, I cry.\n\n🌱 Plant: Write it down.")
+CLASSIC = ('[fusion_builder_container][fusion_text]<h3>Opening</h3>\n\nBare text the site wraps in a p.\n'
+           'Same paragraph.\n\n<blockquote>A quoted verse.\n<cite>John 3:16 NIV</cite></blockquote>[/fusion_text]'
+           '[fusion_text]Second builder box.[/fusion_text][/fusion_builder_container]')
+check("classic (pre-block) posts: bare text read like the site's wpautop",
+      post_markdown("T", CLASSIC, []),
+      "# T\n\n### Opening\n\nBare text the site wraps in a p. Same paragraph.\n\nA quoted verse.\n\nJohn 3:16 NIV\n\nSecond builder box.")
+check("block posts untouched by autop", post_markdown("T", "<!-- wp:paragraph --><p>Hi there.</p><!-- /wp:paragraph -->Loose", []),
+      "# T\n\nHi there.")
 check("no stop heading reads to the end",
       post_markdown("T", "<h2>Next week</h2><p>More.</p>", ["Next step"]), "# T\n\n## Next week\n\nMore.")
 
