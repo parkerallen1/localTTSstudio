@@ -147,6 +147,13 @@ check("bible verse numbers still dropped",
 check("humor break joke read, other html blocks still cut",
       post_markdown("T", HUMOR, []),
       "# T\n\nBefore.\n\n### Humor break!\n\nWhat kind of flower grows on your face? Tulips!\n\nAfter.")
+OLDHUMOR = ('<!-- wp:group {"className":"par"} --><div class="wp-block-group par"><h3>Humor break!</h3>'
+            '<!-- wp:html --><p style="text-align: center;">How is my wallet like an onion? \nEvery time I open it, I cry.</p><!-- /wp:html -->'
+            '</div><!-- /wp:group --><!-- wp:html --><ul><li><p>🌱 <strong>Plant</strong>: Write it down.</p></li></ul><!-- /wp:html -->'
+            '<!-- wp:html --><p>Download the printable guide</p><!-- /wp:html --><!-- wp:html --><iframe src="x"></iframe><p>Player text here</p><!-- /wp:html -->')
+check("text-only html blocks read; promos and embeds not",
+      post_markdown("T", OLDHUMOR, []),
+      "# T\n\n### Humor break!\n\nHow is my wallet like an onion? Every time I open it, I cry.\n\n- 🌱 Plant: Write it down.")
 check("no stop heading reads to the end",
       post_markdown("T", "<h2>Next week</h2><p>More.</p>", ["Next step"]), "# T\n\n## Next week\n\nMore.")
 

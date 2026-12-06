@@ -177,6 +177,27 @@ def _humor_breaks(content):
     return _HUMOR_RE.sub(lambda m: _HTML_BLOCK_RE.sub(lambda h: h.group(1), m.group(0)), content)
 
 
+# Other html blocks that are only text the reader sees: older QQTs' humor
+# breaks (a plain group, not the pattern; 23 jokes unread), emoji step lists,
+# sign-offs (2026-12-06 audit). Read if every tag is text markup; not if it
+# has any other tag (scripts, players, forms, embeds) or is a download/print
+# promo. The website is the ground truth for what's read.
+_HTML_TEXT_TAGS = {"p", "br", "strong", "b", "em", "i", "u", "span", "ul", "ol", "li", "div", "a",
+              "sup", "sub", "mark", "small", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "cite"}
+_TAG_NAME_RE = re.compile(r"</?\s*([a-zA-Z][a-zA-Z0-9]*)")
+_PROMO_RE = re.compile(r"\.pdf\b|\bdownload\b|\bprintable\b|\bprint\b", re.I)
+
+
+def _text_html_blocks(content):
+    def keep(m):
+        inner = m.group(1)
+        tags = {t.lower() for t in _TAG_NAME_RE.findall(inner)}
+        if tags - _HTML_TEXT_TAGS or _PROMO_RE.search(inner):
+            return m.group(0)
+        return inner
+    return _HTML_BLOCK_RE.sub(keep, content)
+
+
 # Anything a leftover [shortcode] would add is noise to a listener. Only a
 # known builder/plugin name, a name_with_underscore, or a name with attr=
 # counts: the loose "[any words]" form also ate Amplified Bible insertions
@@ -354,6 +375,7 @@ def post_markdown(title, content, stop_at_headings=(), skip_sections=(), scriptu
     html = scripture_reference_first(content) if scripture_first else (content or "")
     html = _cover_headings(html)
     html = _humor_breaks(html)
+    html = _text_html_blocks(html)
     while True:
         stripped = _BLOCK_RE.sub("", html)
         if stripped == html:
