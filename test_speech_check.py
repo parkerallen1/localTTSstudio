@@ -40,6 +40,7 @@ check("no marker, mistakes still count", bad("The quick brown fox jumps", "the s
 check("'you are' heard as 'you're'", bad("Path — Change where you are going.", "path change where you're going"), False)
 check("hashtag heard as words", bad("Tag your discoveries, #ChemistryLabFire.", "tag your discoveries, Chemistry Lab Fire."), False)
 check("can't / cannot", sc.compare("I can't stop and won't", "I cannot stop and will not")["error"], 0.0)
+check("'+' and '=' read as words", bad("Priority + conversation + calling = the chemistry of connection.", "Priority plus conversation plus calling equals the chemistry of connection."), False)
 check("'#1' still reads as a number", sc.compare("The #1 thing to do", "the number one thing to do")["error"], 0.0)
 
 print(f"\n{len(PASS)} passed, {len(FAIL)} failed")

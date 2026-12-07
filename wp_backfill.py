@@ -379,7 +379,12 @@ _AUTOP_CLOSE_RE = re.compile(r"</(p|h[1-6]|li|cite|dt|dd|figure|table|pre)\s*>",
 def _autop(content):
     if "<!-- wp:" in content:
         return content
-    text = _SHORTCODE_RE.sub("\n\n", content)
+    # Builder boxes that hold code or media, not text: [fusion_code] is base64
+    # (a script, a GIF tag), [fusion_imageframe] wraps an image URL. Dropped whole.
+    text = re.sub(r"\[(fusion_(?:code|imageframe|image|images|gallery|youtube|vimeo|video|audio|"
+                  r"map|slider|button|modal|lightbox|fontawesome|separator))\b[^\]]*\].*?\[/\1\]",
+                  "\n\n", content, flags=re.S)
+    text = _SHORTCODE_RE.sub("\n\n", text)
     text = re.sub(r"\[/?fusion_[^\]]*\]", "\n\n", text)
     text = _AUTOP_BLOCK_RE.sub(r"\n\n\1\n\n", text)
     out, depth = [], 0
@@ -387,6 +392,8 @@ def _autop(content):
         c = chunk.strip()
         if not c:
             continue
+        if depth == 0 and re.fullmatch(r"(?:https?://\S+|[A-Za-z0-9+/=]{40,})", c):
+            continue                    # a bare URL or an encoded blob left by the builder
         if depth == 0 and not _AUTOP_BLOCK_RE.fullmatch(c):
             out.append("<p>" + c + "</p>")
         else:

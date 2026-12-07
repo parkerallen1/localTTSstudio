@@ -50,6 +50,9 @@ def words(text):
     # A hashtag is read as its words: "#ChemistryLabFire" -> "chemistry lab fire".
     t = re.sub(r"#([A-Za-z]\w*)", lambda m: re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", m.group(1)), t)
     t = t.lower().replace("’", "'").replace("&", " and ")
+    # "Priority + conversation = connection" is read with the words (Reimagining Jesus, 2026-12-06).
+    t = re.sub(r"(?<=\s)\+(?=\s)", " plus ", t)
+    t = re.sub(r"(?<=\s)=(?=\s)", " equals ", t)
     # Whisper writes "you're" for "you are" and back: compare the long forms.
     t = re.sub(r"\b(can|won)'t\b", lambda m: {"can": "can not", "won": "will not"}[m.group(1)], t)
     t = re.sub(r"\bcannot\b", "can not", t)
