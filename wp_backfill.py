@@ -289,6 +289,22 @@ def scripture_reference_first(content):
         return block[:opening.end()] + f"<p>{text}</p>" + block[opening.end():]
     return _QUOTE_BLOCK_RE.sub(move, content or "")
 
+# A fill-in blank ("I am giving this fear to God: ________") is something to
+# write on, not read: the voice says a row of underscores as nonsense
+# ("Capasso, capasso, capasso... rock", Power Over Panic, 2026-12-08). Three
+# or more underscores, spaced or not, count. One that ends the line (maybe
+# before a closing quote or stop) is dropped; one mid-sentence is read as the
+# word "blank" ("give up about blank, but I trust your timing").
+_BLANK_RE = re.compile(r"\s*_(?:\s*_){2,}\s*")
+_LINE_END_RE = re.compile(r"[\s.,;:!?\"'\u201d\u2019)]*$")
+
+
+def _blank(m):
+    if _LINE_END_RE.fullmatch(m.string[m.end():]):
+        return ""
+    nxt = m.string[m.end():m.end() + 1]
+    return " blank" + ("" if nxt in ".,;:!?\"'\u201d\u2019)" else " ")
+
 _SKIP_TAGS = {"figure", "img", "iframe", "script", "style", "svg", "noscript",
               "button", "table", "form", "video", "audio", "object", "select",
               "textarea"}
@@ -308,7 +324,8 @@ class _Narration(HTMLParser):
         self._buf = []
 
     def _flush(self):
-        text = re.sub(r"\s+", " ", "".join(self._buf).replace("\xa0", " ")).strip()
+        text = "".join(self._buf).replace("\xa0", " ")
+        text = re.sub(r"\s+", " ", _BLANK_RE.sub(_blank, text)).strip()
         self._buf = []
         if not text or not self._stack or self.stopped:
             return

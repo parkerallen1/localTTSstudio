@@ -116,6 +116,9 @@ got = post_markdown("T", SERIES, ["Next step"], ["View all studies"])
 check("skipped section left out, next h2 resumes", got, "# T\n\n## What John says\n\nReal reading.")
 check("skip list empty: section read",
       "Chapters 1-3" in post_markdown("T", SERIES, ["Next step"], []), True)
+check("fill-in blanks are not read",
+      post_markdown("T", "<ul><li>I am giving this fear to God: <u>________________</u></li><li>_ _ _ _</li></ul><p>Name: ___ and snake_case</p><p>&#8220;I&#8217;m feeling _______&#8221;</p><p>give up about ____, but</p>", []),
+      "# T\n\n- I am giving this fear to God:\n\nName: blank and snake_case\n\n\u201cI\u2019m feeling\u201d\n\ngive up about blank, but")
 check("empty post is just the title", post_markdown("T", "", []), "# T")
 check("leftover shortcodes dropped",
       post_markdown("T", "<p>[fusion_text]Hello there[/fusion_text]</p>", []), "# T\n\nHello there")
